@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premium Color Palettes</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --bg: #0a0a0f; --card: #111118; --border: rgba(255,255,255,0.07); --radius: 20px; }
+  body { background: var(--bg); font-family: 'DM Sans', sans-serif; color: #fff; min-height: 100vh; padding: 50px 20px 80px; overflow-x: hidden; }
+
+  header { text-align: center; margin-bottom: 16px; }
+  header h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.5rem, 6vw, 5rem); font-weight: 300; letter-spacing: 0.08em; background: linear-gradient(135deg, #d4af6e, #f5e6c8, #c9913a); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  header p { margin-top: 8px; color: #555; font-size: 0.85rem; letter-spacing: 0.2em; text-transform: uppercase; }
+
+  .tab-nav { display: flex; justify-content: center; gap: 10px; margin: 36px auto 50px; }
+  .tab-btn { padding: 10px 28px; border-radius: 40px; border: 1px solid var(--border); background: transparent; color: #888; font-family: 'DM Sans', sans-serif; font-size: 0.82rem; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: all 0.25s; }
+  .tab-btn:hover { color: #fff; border-color: rgba(255,255,255,0.2); }
+  .tab-btn.active { background: linear-gradient(135deg, #d4af6e, #c9913a); border-color: transparent; color: #0a0a0f; font-weight: 500; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* GRID */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 26px; max-width: 1200px; margin: 0 auto; }
+  .card { border-radius: var(--radius); overflow: hidden; background: var(--card); border: 1px solid var(--border); transition: transform 0.3s, box-shadow 0.3s; }
+  .card:hover { transform: translateY(-6px); box-shadow: 0 30px 60px rgba(0,0,0,0.5); }
+  .palette-strip { display: flex; height: 120px; }
+  .swatch { flex: 1; position: relative; transition: flex 0.3s; cursor: pointer; }
+  .card:hover .swatch:hover { flex: 2.2; }
+  .swatch-hex { position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%); font-size: 0.6rem; font-family: monospace; background: rgba(0,0,0,0.55); color: #fff; padding: 2px 7px; border-radius: 20px; white-space: nowrap; opacity: 0; transition: opacity 0.2s; }
+  .card:hover .swatch-hex { opacity: 1; }
+  .card-body { padding: 20px 22px 22px; }
+  .style-tag { display: inline-block; font-size: 0.63rem; letter-spacing: 0.18em; text-transform: uppercase; padding: 4px 12px; border-radius: 30px; margin-bottom: 11px; font-weight: 500; }
+  .card-title { font-family: 'Cormorant Garamond', serif; font-size: 1.55rem; font-weight: 400; margin-bottom: 7px; line-height: 1.2; }
+  .card-desc { color: #888; font-size: 0.8rem; line-height: 1.6; margin-bottom: 16px; }
+  .hex-list { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 14px; }
+  .hex-chip { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 4px 9px; font-size: 0.7rem; font-family: monospace; color: #bbb; cursor: pointer; transition: background 0.2s; }
+  .hex-chip:hover { background: rgba(255,255,255,0.1); }
+  .hex-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .use-label { font-size: 0.7rem; color: #444; text-transform: uppercase; letter-spacing: 0.14em; margin-bottom: 16px; }
+  .preview { height: 42px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 500; border-radius: 10px; margin-bottom: 14px; }
+  .card-actions { display: flex; gap: 8px; }
+  .btn-use, .btn-copy { flex: 1; padding: 10px 0; border-radius: 10px; border: none; font-family: 'DM Sans', sans-serif; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: all 0.22s; font-weight: 500; }
+  .btn-use { background: linear-gradient(135deg, #d4af6e, #c9913a); color: #0a0a0f; }
+  .btn-use:hover { opacity: 0.85; transform: scale(0.98); }
+  .btn-copy { background: rgba(255,255,255,0.05); color: #aaa; border: 1px solid var(--border); }
+  .btn-copy:hover { background: rgba(255,255,255,0.1); color: #fff; }
+  .btn-copy.copied { color: #4ade80; border-color: #4ade80; }
+
+  /* STUDIO */
+  .studio { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 300px 1fr; gap: 26px; align-items: start; }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+  .panel h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 300; margin-bottom: 20px; color: #d4af6e; letter-spacing: 0.05em; }
+  .panel-section { margin-bottom: 24px; }
+  .panel-label { font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: #555; margin-bottom: 10px; }
+  .color-slots { display: flex; flex-direction: column; gap: 10px; }
+  .color-slot { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+  .slot-swatch { width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0; border: 2px solid rgba(255,255,255,0.1); cursor: pointer; transition: transform 0.15s; }
+  .slot-swatch:hover { transform: scale(1.1); }
+  .slot-role { font-size: 0.68rem; color: #555; letter-spacing: 0.1em; text-transform: uppercase; }
+  .slot-hex { font-size: 0.8rem; font-family: monospace; color: #ccc; margin-top: 2px; }
+  input[type="color"] { opacity: 0; position: absolute; width: 0; height: 0; }
+  .quick-palettes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .qp { display: flex; gap: 3px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); cursor: pointer; background: rgba(255,255,255,0.03); transition: all 0.2s; }
+  .qp:hover { border-color: rgba(255,255,255,0.25); transform: scale(1.04); }
+  .qp-dot { width: 14px; height: 14px; border-radius: 4px; }
+  .ratio-bar { display: flex; height: 12px; border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
+  .ratio-seg { transition: flex 0.4s ease, background 0.4s; }
+  .ratio-labels { display: flex; justify-content: space-between; margin-bottom: 12px; }
+  .ratio-label { font-size: 0.62rem; color: #444; }
+  .slider-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .slider-name { font-size: 0.68rem; color: #666; width: 70px; text-transform: uppercase; letter-spacing: 0.1em; }
+  input[type="range"] { flex: 1; -webkit-appearance: none; height: 4px; border-radius: 4px; outline: none; cursor: pointer; background: linear-gradient(to right, #d4af6e var(--val, 60%), rgba(255,255,255,0.1) var(--val, 60%)); }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #d4af6e; cursor: pointer; }
+  .slider-val { font-size: 0.7rem; font-family: monospace; color: #888; width: 32px; text-align: right; }
+  .score-box { background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-top: 8px; }
+  .score-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .score-label { font-size: 0.7rem; color: #555; text-transform: uppercase; letter-spacing: 0.12em; }
+  .score-val { font-size: 0.82rem; font-weight: 500; }
+  .score-bar-wrap { height: 4px; background: rgba(255,255,255,0.06); border-radius: 4px; overflow: hidden; margin-bottom: 10px; }
+  .score-bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+  .export-btn { width: 100%; padding: 12px 0; border-radius: 12px; border: none; background: linear-gradient(135deg, #d4af6e, #c9913a); color: #0a0a0f; font-family: 'DM Sans', sans-serif; font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; cursor: pointer; margin-top: 10px; transition: opacity 0.2s; }
+  .export-btn:hover { opacity: 0.85; }
+
+  .canvas-area { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; min-height: 600px; }
+  .canvas-tabs { display: flex; border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.02); }
+  .ctab { padding: 12px 20px; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: #555; cursor: pointer; border: none; background: transparent; font-family: 'DM Sans', sans-serif; transition: color 0.2s; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .ctab:hover { color: #aaa; }
+  .ctab.active { color: #d4af6e; border-bottom-color: #d4af6e; }
+  .canvas-view { padding: 30px; display: none; }
+  .canvas-view.active { display: block; }
+
+  /* POSTER */
+  .mock-poster { border-radius: 14px; overflow: hidden; min-height: 380px; display: flex; flex-direction: column; justify-content: flex-end; position: relative; }
+  .mock-poster-bg { position: absolute; inset: 0; transition: background 0.4s; }
+  .mock-poster-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.72) 0%, transparent 60%); }
+  .mock-poster-content { position: relative; z-index: 2; padding: 30px; }
+  .mock-poster-tag { display: inline-block; padding: 5px 14px; border-radius: 30px; font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 600; margin-bottom: 14px; transition: all 0.4s; }
+  .mock-poster-title { font-family: 'Cormorant Garamond', serif; font-size: 2.8rem; font-weight: 700; line-height: 1.1; margin-bottom: 10px; transition: color 0.4s; }
+  .mock-poster-sub { font-size: 0.85rem; opacity: 0.8; margin-bottom: 20px; transition: color 0.4s; }
+  .mock-poster-btn { display: inline-block; padding: 12px 28px; border-radius: 50px; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; transition: all 0.4s; }
+
+  /* CARD MOCK */
+  .mock-card { border-radius: 16px; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; min-height: 320px; }
+  .mock-card-left { padding: 34px; display: flex; flex-direction: column; justify-content: space-between; transition: background 0.4s; }
+  .mock-card-right { display: flex; align-items: center; justify-content: center; transition: background 0.4s; }
+  .mock-card-icon { font-size: 5rem; opacity: 0.3; }
+  .mock-card-eyebrow { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; transition: color 0.4s; }
+  .mock-card-title { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 400; line-height: 1.2; margin: 8px 0; transition: color 0.4s; }
+  .mock-card-desc { font-size: 0.78rem; line-height: 1.5; transition: color 0.4s; opacity: 0.7; }
+  .mock-card-cta { display: inline-block; padding: 10px 22px; border-radius: 8px; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; transition: all 0.4s; align-self: flex-start; margin-top: 20px; }
+
+  /* SOCIAL */
+  .mock-social { border-radius: 16px; padding: 40px 36px; text-align: center; min-height: 340px; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: background 0.4s; }
+  .mock-social-avatar { width: 72px; height: 72px; border-radius: 50%; margin-bottom: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; transition: background 0.4s; }
+  .mock-social-handle { font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 18px; transition: color 0.4s; }
+  .mock-social-quote { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 300; line-height: 1.4; margin-bottom: 22px; transition: color 0.4s; }
+  .mock-social-tag { font-size: 0.72rem; padding: 6px 18px; border-radius: 30px; transition: all 0.4s; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(80px); background: #1a1a28; border: 1px solid rgba(212,175,110,0.3); color: #d4af6e; padding: 12px 28px; border-radius: 40px; font-size: 0.8rem; letter-spacing: 0.1em; transition: transform 0.3s; z-index: 999; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  footer { text-align: center; margin-top: 80px; color: #2a2a3a; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; }
+
+  @media(max-width:720px){ .studio{grid-template-columns:1fr;} .mock-card{grid-template-columns:1fr;} .mock-card-right{display:none;} }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Premium Color Palettes</h1>
+  <p>For Professional Graphic Designers</p>
+</header>
+
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('palettes',this)">✦ Palettes</button>
+  <button class="tab-btn" onclick="switchTab('studio',this)">◈ Practice Studio</button>
+</div>
+
+<!-- ══ PALETTES ══ -->
+<div class="section active" id="tab-palettes">
+<div class="grid">
+
+  <!-- 1. Midnight Gold -->
+  <div class="card">
+    <div class="palette-strip">
+      <div class="swatch" style="background:#0D0D1A"><span class="swatch-hex">#0D0D1A</span></div>
+      <div class="swatch" style="background:#1A1A3E"><span class="swatch-hex">#1A1A3E</span></div>
+      <div class="swatch" style="background:#C9A84C"><span class="swatch-hex">#C9A84C</span></div>
+      <div class="swatch" style="background:#F2E6C2"><span class="swatch-hex">#F2E6C2</span></div>
+      <div class="swatch" style="background:#6A3FA0"><span class="swatch-hex">#6A3FA0</span></div>
+    </div>
+    <div class="card-body">
+      <span class="style-tag" style="background:rgba(201,168,76,.15);color:#C9A84C;">✦ Luxury</span>
+      <div class="card-title" style="color:#F2E6C2;">Midnight Gold</div>
+      <div class="card-desc">Dark navy meets royal purple with warm gold accents. Ideal for premium brands, high-end fashion, and luxury product packaging.</div>
+      <div class="hex-list">
+        <div class="hex-chip" onclick="copyHex('#0D0D1A',this)"><div class="hex-dot" style="background:#0D0D1A;border:1px solid #333"></div>#0D0D1A</div>
+        <div class="hex-chip" onclick="copyHex('#C9A84C',this)"><div class="hex-dot" style="background:#C9A84C"></div>#C9A84C</div>
+        <div class="hex-chip" onclick="copyHex('#6A3FA0',this)"><div class="hex-dot" style="background:#6A3FA0"></div>#6A3FA0</div>
+        <div class="hex-chip" onclick="copyHex('#F2E6C2',this)"><div class="hex-dot" style="background:#F2E6C2"></div>#F2E6C2</div>
+      </div>
+      <div class="use-label">Best for → Luxury Brands · Jewelry · Fashion</div>
+      <div class="preview" style="background:linear-gradient(135deg,#0D0D1A,#1A1A3E);color:#C9A84C;border:1px solid rgba(201,168,76,.3)">Premium · Exclusive · Refined</div>
+      <div class="card-actions">
+        <button class="btn-use" onclick="loadPalette(['#0D0D1A','#1A1A3E','#C9A84C','#F2E6C2','#6A3FA0'])">⚡ Try in Studio</button>
+        <button class="btn-copy" onclick="copyPalette(['#0D0D1A','#1A1A3E','#C9A84C','#F2E6C2','#6A3FA0'],this)">⊕ Copy All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Neon Cyber -->
+  <div class="card">
+    <div class="palette-strip">
+      <div class="swatch" style="background:#050510"><span class="swatch-hex">#050510</span></div>
+      <div class="swatch" style="background:#0A0A2A"><span class="swatch-hex">#0A0A2A</span></div>
+      <div class="swatch" style="background:#00F5FF"><span class="swatch-hex">#00F5FF</span></div>
+      <div class="swatch" style="background:#FF00C8"><span class="swatch-hex">#FF00C8</span></div>
+      <div class="swatch" style="background:#7B2FFF"><span class="swatch-hex">#7B2FFF</span></div>
+    </div>
+    <div class="card-body">
+      <span class="style-tag" style="background:rgba(0,245,255,.1);color:#00F5FF;">◈ Futuristic</span>
+      <div class="card-title" style="color:#00F5FF;">Neon Cyber</div>
+      <div class="card-desc">Electric cyan and magenta on deep black. A high-energy palette for tech brands, gaming, music, and digital content creators.</div>
+      <div class="hex-list">
+        <div class="hex-chip" onclick="copyHex('#050510',this)"><div class="hex-dot" style="background:#050510;border:1px solid #333"></div>#050510</div>
+        <div class="hex-chip" onclick="copyHex('#00F5FF',this)"><div class="hex-dot" style="background:#00F5FF"></div>#00F5FF</div>
+        <div class="hex-chip" onclick="copyHex('#FF00C8',this)"><div class="hex-dot" style="background:#FF00C8"></div>#FF00C8</div>
+        <div class="hex-chip" onclick="copyHex('#7B2FFF',this)"><div class="hex-dot" style="background:#7B2FFF"></div>#7B2FFF</div>
+      </div>
+      <div class="use-label">Best for → Gaming · Tech · Music · YouTube</div>
+      <div class="preview" style="background:linear-gradient(135deg,#7B2FFF,#FF00C8,#00F5FF);color:#fff;">Bold · Electric · Dynamic</div>
+      <div class="card-actions">
+        <button class="btn-use" onclick="loadPalette(['#050510','#0A0A2A','#00F5FF','#FF00C8','#7B2FFF'])">⚡ Try in Studio</button>
+        <button class="btn-copy" onclick="copyPalette(['#050510','#0A0A2A','#00F5FF','#FF00C8','#7B2FFF'],this)">⊕ Copy All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Earthy Warmth -->
+  <div class="card">
+    <div class="palette-strip">
+      <div class="swatch" style="background:#1C1208"><span class="swatch-hex">#1C1208</span></div>
+      <div class="swatch" style="background:#3D2B1F"><span class="swatch-hex">#3D2B1F</span></div>
+      <div class="swatch" style="background:#C17F3A"><span class="swatch-hex">#C17F3A</span></div>
+      <div class="swatch" style="background:#E8C9A0"><span class="swatch-hex">#E8C9A0</span></div>
+      <div class="swatch" style="background:#7A9E7E"><span class="swatch-hex">#7A9E7E</span></div>
+    </div>
+    <div class="card-body">
+      <span class="style-tag" style="background:rgba(193,127,58,.15);color:#C17F3A;">❋ Natural</span>
+      <div class="card-title" style="color:#E8C9A0;">Earthy Warmth</div>
+      <div class="card-desc">Rich terracotta, warm browns, and sage green create an organic, grounded palette for lifestyle, wellness, and premium food brands.</div>
+      <div class="hex-list">
+        <div class="hex-chip" onclick="copyHex('#1C1208',this)"><div class="hex-dot" style="background:#1C1208;border:1px solid #333"></div>#1C1208</div>
+        <div class="hex-chip" onclick="copyHex('#C17F3A',this)"><div class="hex-dot" style="background:#C17F3A"></div>#C17F3A</div>
+        <div class="hex-chip" onclick="copyHex('#E8C9A0',this)"><div class="hex-dot" style="background:#E8C9A0"></div>#E8C9A0</div>
+        <div class="hex-chip" onclick="copyHex('#7A9E7E',this)"><div class="hex-dot" style="background:#7A9E7E"></div>#7A9E7E</div>
+      </div>
+      <div class="use-label">Best for → Wellness · Food · Lifestyle · Print</div>
+      <div class="preview" style="background:linear-gradient(135deg,#3D2B1F,#C17F3A);color:#E8C9A0;">Organic · Warm · Grounded</div>
+      <div class="card-actions">
+        <button class="btn-use" onclick="loadPalette(['#1C1208','#3D2B1F','#C17F3A','#E8C9A0','#7A9E7E'])">⚡ Try in Studio</button>
+        <button class="btn-copy" onclick="copyPalette(['#1C1208','#3D2B1F','#C17F3A','#E8C9A0','#7A9E7E'],this)">⊕ Copy All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Arctic Clean -->
+  <div class="card">
+    <div class="palette-strip">
+      <div class="swatch" style="background:#F4F7FA"><span class="swatch-hex">#F4F7FA</span></div>
+      <div class="swatch" style="background:#E2EBF4"><span class="swatch-hex">#E2EBF4</span></div>
+      <div class="swatch" style="background:#2563EB"><span class="swatch-hex">#2563EB</span></div>
+      <div class="swatch" style="background:#0F172A"><span class="swatch-hex">#0F172A</span></div>
+      <div class="swatch" style="background:#EF4444"><span class="swatch-hex">#EF4444</span></div>
+    </div>
+    <div class="card-body">
+      <span class="style-tag" style="background:rgba(37,99,235,.15);color:#2563EB;">◻ Minimal</span>
+      <div class="card-title" style="color:#0F172A;">Arctic Clean</div>
+      <div class="card-desc">Crisp whites and icy blues with bold cobalt and sharp red accent. The go-to for corporate, SaaS, and professional services.</div>
+      <div class="hex-list">
+        <div class="hex-chip" onclick="copyHex('#F4F7FA',this)"><div class="hex-dot" style="background:#F4F7FA;border:1px solid #ddd"></div>#F4F7FA</div>
+        <div class="hex-chip" onclick="copyHex('#2563EB',this)"><div class="hex-dot" style="background:#2563EB"></div>#2563EB</div>
+        <div class="hex-chip" onclick="copyHex('#0F172A',this)"><div class="hex-dot" style="background:#0F172A"></div>#0F172A</div>
+        <div class="hex-chip" onclick="copyHex('#EF4444',this)"><div class="hex-dot" style="background:#EF4444"></div>#EF4444</div>
+      </div>
+      <div class="use-label">Best for → SaaS · Corporate · UI/UX · Reports</div>
+      <div class="preview" style="background:#0F172A;color:#F4F7FA;">Clean · Trustworthy · Sharp</div>
+      <div class="card-actions">
+        <button class="btn-use" onclick="loadPalette(['#F4F7FA','#E2EBF4','#2563EB','#0F172A','#EF4444'])">⚡ Try in Studio</button>
+        <button class="btn-copy" onclick="copyPalette(['#F4F7FA','#E2EBF4','#2563EB','#0F172A','#EF4444'],this)">⊕ Copy All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Rose Dust -->
+  <div class="card">
+    <div class="palette-strip">
+      <div class="swatch" style="background:#FFF5F0"><span class="swatch-hex">#FFF5F0</span></div>
+      <div class="swatch" style="background:#F4C2C2"><span class="swatch-hex">#F4C2C2</span></div>
+      <div class="swatch" style="background:#C97B84"><span class="swatch-hex">#C97B84</span></div>
+      <div class="swatch" style="background:#7D4E57"><span class="swatch-hex">#7D4E57</span></div>
+      <div class="swatch" style="background:#2D1B20"><span class="swatch-hex">#2D1B20</span></div>
+    </div>
+    <div class="card-body">
+      <span class="style-tag" style="background:rgba(201,123,132,.15);color:#C97B84;">✿ Elegant</span>
+      <div class="card-title" style="color:#7D4E57;">Rose Dust</div>
+      <div class="card-desc">A sophisticated monochromatic rose palette with deep plum depth. Exceptionally elegant for beauty, bridal, and feminine brands.</div>
+      <div class="hex-list">
+        <div class="hex-chip" onclick="copyHex('#FFF5F0',this)"><div class="hex-dot" style="background:#FFF5F0;border:1px solid #eee"></div>#FFF5F0</div>
+        <div class="hex-chip" onclick="copyHex('#C97B84',this)"><div class="hex-dot" style="background:#C97B84"></div>#C97B84</div>
+        <div class="hex-chip" onclick="copyHex('#7D4E57',this)"><div class="hex-dot" style="background:#7D4E57"></div>#7D4E57</div>
+        <div class="hex-chip" onclick="copyHex('#2D1B20',this)"><div class="hex-dot" style="background:#2D1B20"></div>#2D1B20</div>
+      </div>
+      <div class="use-label">Best for → Beauty · Bridal · Skincare · Events</div>
+      <div class="preview" style="background:linear-gradient(135deg,#F4C2C2,#C97B84);color:#2D1B20;">Soft · Feminine · Sophisticated</div>
+      <div class="card-actions">
+        <button class="btn-use" onclick="loadPalette(['#FFF5F0','#F4C2C2','#C97B84','#7D4E57','#2D1B20'])">⚡ Try in Studio</button>
+        <button class="btn-copy" onclick="copyPalette(['#FFF5F0','#F4C2C2','#C97B84','#7D4E57','#2D1B20'],this)">⊕ Copy All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Obsidian Flame -->
+  <div class="card">
+    <div class="palette-strip">
+      <div class="swatch" style="background:#0E0E0E"><span class="swatch-hex">#0E0E0E</span></div>
+      <div class="swatch" style="background:#1A0500"><span class="swatch-hex">#1A0500</span></div>
+      <div class="swatch" style="background:#FF4500"><span class="swatch-hex">#FF4500</span></div>
+      <div class="swatch" style="background:#FF8C42"><span class="swatch-hex">#FF8C42</span></div>
+      <div class="swatch" style="background:#FFD166"><span class="swatch-hex">#FFD166</span></div>
+    </div>
+    <div class="card-body">
+      <span class="style-tag" style="background:rgba(255,69,0,.15);color:#FF4500;">◆ Bold</span>
+      <div class="card-title" style="color:#FF8C42;">Obsidian Flame</div>
+      <div class="card-desc">Deep black with volcanic orange and amber. Radiates raw power and intensity for sports, energy drinks, and bold editorial design.</div>
+      <div class="hex-list">
+        <div class="hex-chip" onclick="copyHex('#0E0E0E',this)"><div class="hex-dot" style="background:#0E0E0E;border:1px solid #333"></div>#0E0E0E</div>
+        <div class="hex-chip" onclick="copyHex('#FF4500',this)"><div class="hex-dot" style="background:#FF4500"></div>#FF4500</div>
+        <div class="hex-chip" onclick="copyHex('#FF8C42',this)"><div class="hex-dot" style="background:#FF8C42"></div>#FF8C42</div>
+        <div class="hex-chip" onclick="copyHex('#FFD166',this)"><div class="hex-dot" style="background:#FFD166"></div>#FFD166</div>
+      </div>
+      <div class="use-label">Best for → Sports · Energy · Editorial · Streetwear</div>
+      <div class="preview" style="background:linear-gradient(135deg,#1A0500,#FF4500,#FFD166);color:#fff;">Raw · Powerful · Intense</div>
+      <div class="card-actions">
+        <button class="btn-use" onclick="loadPalette(['#0E0E0E','#1A0500','#FF4500','#FF8C42','#FFD166'])">⚡ Try in Studio</button>
+        <button class="btn-copy" onclick="copyPalette(['#0E0E0E','#1A0500','#FF4500','#FF8C42','#FFD166'],this)">⊕ Copy All</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══ PRACTICE STUDIO ══ -->
+<div class="section" id="tab-studio">
+  <div class="studio">
+    <div>
+      <div class="panel">
+        <h3>◈ Color Studio</h3>
+
+        <div class="panel-section">
+          <div class="panel-label">Your Colors — Click swatch to edit</div>
+          <div class="color-slots" id="colorSlots"></div>
+        </div>
+
+        <div class="panel-section">
+          <div class="panel-label">Quick Load Palettes</div>
+          <div class="quick-palettes" id="quickPalettes"></div>
+        </div>
+
+        <div class="panel-section">
+          <div class="panel-label">Color Ratio</div>
+          <div class="ratio-bar" id="ratioBar"></div>
+          <div class="ratio-labels">
+            <span class="ratio-label">BG</span>
+            <span class="ratio-label">Primary</span>
+            <span class="ratio-label">Accent</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-name">BG %</span>
+            <input type="range" id="rBg" min="20" max="80" value="60" oninput="updateRatio()">
+            <span class="slider-val" id="vBg">60%</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-name">Primary %</span>
+            <input type="range" id="rPrimary" min="10" max="60" value="30" oninput="updateRatio()">
+            <span class="slider-val" id="vPrimary">30%</span>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="panel-label">Harmony Score</div>
+          <div class="score-box">
+            <div class="score-row"><span class="score-label">Contrast</span><span class="score-val" id="sContrast">—</span></div>
+            <div class="score-bar-wrap"><div class="score-bar-fill" id="bContrast" style="width:0%;background:#4ade80"></div></div>
+            <div class="score-row"><span class="score-label">Balance</span><span class="score-val" id="sBalance">—</span></div>
+            <div class="score-bar-wrap"><div class="score-bar-fill" id="bBalance" style="width:0%;background:#60a5fa"></div></div>
+            <div class="score-row"><span class="score-label">Vibrancy</span><span class="score-val" id="sVibrancy">—</span></div>
+            <div class="score-bar-wrap"><div class="score-bar-fill" id="bVibrancy" style="width:0%;background:#f472b6"></div></div>
+          </div>
+        </div>
+
+        <button class="export-btn" onclick="exportCSS()">⊕ Export as CSS Variables</button>
+      </div>
+    </div>
+
+    <!-- CANVAS -->
+    <div class="canvas-area">
+      <div class="canvas-tabs">
+        <button class="ctab active" onclick="switchCanvas('poster',this)">🖼 Poster</button>
+        <button class="ctab" onclick="switchCanvas('card',this)">🃏 Card</button>
+        <button class="ctab" onclick="switchCanvas('social',this)">📱 Social Post</button>
+      </div>
+
+      <div class="canvas-view active" id="cv-poster">
+        <div class="mock-poster">
+          <div class="mock-poster-bg" id="posterBg"></div>
+          <div class="mock-poster-overlay"></div>
+          <div class="mock-poster-content">
+            <span class="mock-poster-tag" id="posterTag">New Collection</span>
+            <div class="mock-poster-title" id="posterTitle">Design<br>Beyond<br>Limits</div>
+            <div class="mock-poster-sub" id="posterSub">A visual exploration of premium aesthetics and craft.</div>
+            <div class="mock-poster-btn" id="posterBtn">Explore Now →</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="canvas-view" id="cv-card">
+        <div class="mock-card" id="mockCard">
+          <div class="mock-card-left" id="cardLeft">
+            <div>
+              <div class="mock-card-eyebrow" id="cardEye">Premium Design</div>
+              <div class="mock-card-title" id="cardTitle">Creative<br>Vision</div>
+              <div class="mock-card-desc" id="cardDesc">Crafting meaningful experiences through thoughtful color, space, and composition.</div>
+            </div>
+            <div class="mock-card-cta" id="cardCta">Get Started →</div>
+          </div>
+          <div class="mock-card-right" id="cardRight">
+            <div class="mock-card-icon">◈</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="canvas-view" id="cv-social">
+        <div class="mock-social" id="mockSocial">
+          <div class="mock-social-avatar" id="socialAvatar">✦</div>
+          <div class="mock-social-handle" id="socialHandle">@yourdesignstudio</div>
+          <div class="mock-social-quote" id="socialQuote">"Color is a power which<br>directly influences the soul."</div>
+          <div class="mock-social-tag" id="socialTag">#ColorTheory &nbsp; #GraphicDesign</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Hidden color pickers -->
+<input type="color" id="cp0"><input type="color" id="cp1"><input type="color" id="cp2"><input type="color" id="cp3"><input type="color" id="cp4">
+<div class="toast" id="toast">✓ Copied!</div>
+
+<footer><p>Hover swatches to reveal hex · Click hex chips to copy · Hit "Try in Studio" to practice</p></footer>
+
+<script>
+let palette = ['#0D0D1A','#1A1A3E','#C9A84C','#F2E6C2','#6A3FA0'];
+const roles = ['Background','Dark BG','Primary','Light','Accent'];
+const presets = [
+  ['#0D0D1A','#1A1A3E','#C9A84C','#F2E6C2','#6A3FA0'],
+  ['#050510','#0A0A2A','#00F5FF','#FF00C8','#7B2FFF'],
+  ['#1C1208','#3D2B1F','#C17F3A','#E8C9A0','#7A9E7E'],
+  ['#F4F7FA','#E2EBF4','#2563EB','#0F172A','#EF4444'],
+  ['#FFF5F0','#F4C2C2','#C97B84','#7D4E57','#2D1B20'],
+  ['#0E0E0E','#1A0500','#FF4500','#FF8C42','#FFD166'],
+];
+
+function switchTab(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function switchCanvas(id,btn){
+  document.querySelectorAll('.canvas-view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.ctab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('cv-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function loadPalette(p){
+  palette=[...p];
+  renderSlots();
+  updateRatio();
+  applyCanvas();
+  scoreHarmony();
+  switchTab('studio',document.querySelectorAll('.tab-btn')[1]);
+}
+
+function renderSlots(){
+  const c=document.getElementById('colorSlots');
+  c.innerHTML='';
+  palette.forEach((col,i)=>{
+    const d=document.createElement('div');
+    d.className='color-slot';
+    d.innerHTML=`<div class="slot-swatch" style="background:${col}" onclick="openPicker(${i})" title="Click to edit"></div><div class="slot-info"><div class="slot-role">${roles[i]||'Color '+(i+1)}</div><div class="slot-hex">${col}</div></div>`;
+    c.appendChild(d);
+  });
+}
+
+function renderQuick(){
+  const c=document.getElementById('quickPalettes');
+  c.innerHTML='';
+  presets.forEach(p=>{
+    const d=document.createElement('div');
+    d.className='qp'; d.title='Load palette';
+    d.innerHTML=p.slice(0,4).map(col=>`<div class="qp-dot" style="background:${col}"></div>`).join('');
+    d.onclick=()=>loadPalette(p);
+    c.appendChild(d);
+  });
+}
+
+function openPicker(i){
+  const inp=document.getElementById('cp'+i);
+  inp.value=palette[i];
+  inp.oninput=e=>{palette[i]=e.target.value;renderSlots();applyCanvas();scoreHarmony();updateRatio();};
+  inp.click();
+}
+
+function hexToRgb(hex){return[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)];}
+function luminance([r,g,b]){const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b);}
+function isLight(hex){return luminance(hexToRgb(hex))>0.38;}
+function contrast(a,b){const L1=luminance(hexToRgb(a)),L2=luminance(hexToRgb(b));const[hi,lo]=L1>L2?[L1,L2]:[L2,L1];return(hi+0.05)/(lo+0.05);}
+
+function applyCanvas(){
+  const [bg,bg2,primary,light,accent]=palette;
+  // poster
+  document.getElementById('posterBg').style.background=`linear-gradient(135deg,${bg},${bg2})`;
+  const pt=document.getElementById('posterTag');
+  pt.style.background=accent; pt.style.color=isLight(accent)?'#111':'#fff';
+  document.getElementById('posterTitle').style.color=light;
+  document.getElementById('posterSub').style.color=light;
+  const pb=document.getElementById('posterBtn');
+  pb.style.background=primary; pb.style.color=isLight(primary)?'#111':'#fff';
+  // card
+  document.getElementById('cardLeft').style.background=bg2;
+  document.getElementById('cardRight').style.background=bg;
+  document.getElementById('cardEye').style.color=primary;
+  document.getElementById('cardTitle').style.color=light;
+  document.getElementById('cardDesc').style.color=light;
+  const cc=document.getElementById('cardCta');
+  cc.style.background=accent; cc.style.color=isLight(accent)?'#111':'#fff';
+  // social
+  document.getElementById('mockSocial').style.background=`linear-gradient(135deg,${bg},${bg2})`;
+  const sa=document.getElementById('socialAvatar');
+  sa.style.background=primary; sa.style.color=isLight(primary)?'#111':'#fff';
+  document.getElementById('socialHandle').style.color=primary;
+  document.getElementById('socialQuote').style.color=light;
+  const st=document.getElementById('socialTag');
+  st.style.background=accent+'33'; st.style.color=accent;
+}
+
+function updateRatio(){
+  const bg=parseInt(document.getElementById('rBg').value);
+  const pr=parseInt(document.getElementById('rPrimary').value);
+  const ac=Math.max(5,100-bg-pr);
+  document.getElementById('vBg').textContent=bg+'%';
+  document.getElementById('vPrimary').textContent=pr+'%';
+  document.getElementById('ratioBar').innerHTML=`<div class="ratio-seg" style="flex:${bg};background:${palette[0]}"></div><div class="ratio-seg" style="flex:${pr};background:${palette[2]}"></div><div class="ratio-seg" style="flex:${ac};background:${palette[4]||palette[3]}"></div>`;
+  ['rBg','rPrimary'].forEach(id=>{const e=document.getElementById(id);e.style.setProperty('--val',e.value+'%');});
+}
+
+function scoreHarmony(){
+  const c=contrast(palette[0],palette[2]);
+  const lums=palette.map(h=>luminance(hexToRgb(h)));
+  const balance=Math.min(100,(Math.max(...lums)-Math.min(...lums))*100);
+  const sat=palette.map(h=>{const[r,g,b]=hexToRgb(h).map(v=>v/255);const mx=Math.max(r,g,b),mn=Math.min(r,g,b);return mx===0?0:(mx-mn)/mx;});
+  const vibrancy=(sat.reduce((a,b)=>a+b,0)/sat.length)*100;
+  const cPct=Math.min(100,(c/10)*100);
+
+  const sc=document.getElementById('sContrast');
+  sc.textContent=c.toFixed(1)+':1';
+  sc.style.color=c>4.5?'#4ade80':c>3?'#fbbf24':'#f87171';
+  document.getElementById('bContrast').style.width=cPct+'%';
+
+  document.getElementById('sBalance').textContent=Math.round(balance)+'%';
+  document.getElementById('bBalance').style.width=balance+'%';
+
+  document.getElementById('sVibrancy').textContent=Math.round(vibrancy)+'%';
+  document.getElementById('bVibrancy').style.width=vibrancy+'%';
+}
+
+function copyHex(hex,el){
+  try{navigator.clipboard.writeText(hex);}catch(e){}
+  el.style.color='#4ade80';
+  setTimeout(()=>el.style.color='',1400);
+  showToast('Copied '+hex);
+}
+
+function copyPalette(colors,btn){
+  try{navigator.clipboard.writeText(colors.join(', '));}catch(e){}
+  btn.textContent='✓ Copied!'; btn.classList.add('copied');
+  setTimeout(()=>{btn.textContent='⊕ Copy All';btn.classList.remove('copied');},2200);
+}
+
+function exportCSS(){
+  const css=`:root {\n${palette.map((c,i)=>`  --${roles[i].toLowerCase().replace(/\s+/g,'-')}: ${c};`).join('\n')}\n}`;
+  try{navigator.clipboard.writeText(css);}catch(e){}
+  showToast('CSS Variables copied to clipboard!');
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent='✓ '+msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+// Init
+renderSlots(); renderQuick(); updateRatio(); applyCanvas(); scoreHarmony();
+</script>
+</body>
+</html>
